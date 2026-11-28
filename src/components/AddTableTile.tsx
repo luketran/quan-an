@@ -13,9 +13,9 @@ export function AddTableTile({ nextName }: { nextName: string }) {
         const name = prompt("Tên bàn mới", nextName);
         if (name?.trim()) start(() => saveTable(null, name).catch((e) => alert(e.message)));
       }}
-      className="flex aspect-square flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 text-stone-500 active:bg-stone-200"
+      className="flex h-[100px] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line-strong text-mute active:bg-white/5"
     >
-      <span className="text-3xl leading-none">+</span>
+      <span className="text-2xl leading-none">+</span>
       <span className="text-sm">{pending ? "Đang thêm..." : "Thêm bàn"}</span>
     </button>
   );

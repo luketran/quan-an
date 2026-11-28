@@ -35,7 +35,7 @@ export function MenuManager({ categories, items, isOwner }: { categories: Cat[];
       )}
 
       {items.length === 0 && (
-        <p className="card p-4 text-center text-stone-500">
+        <p className="card p-4 text-center text-mute">
           Chưa có món nào. {isOwner ? "Bấm “Thêm món” để bắt đầu." : "Nhờ chủ quán thêm món."}
         </p>
       )}
@@ -43,11 +43,11 @@ export function MenuManager({ categories, items, isOwner }: { categories: Cat[];
       {groups.map((g) => (
         <section key={g.cat?.id ?? "none"} className="mb-4">
           <div className="mb-1 flex items-center justify-between">
-            <h2 className="font-semibold text-stone-600">{g.cat?.name ?? "Chưa có nhóm"}</h2>
+            <h2 className="label text-mute">{g.cat?.name ?? "Chưa có nhóm"}</h2>
             {isOwner && g.cat && (
               <div className="flex gap-3 text-sm">
                 <button
-                  className="text-orange-700"
+                  className="text-green"
                   onClick={() => {
                     const n = prompt("Đổi tên nhóm", g.cat!.name);
                     if (n?.trim()) run(() => saveCategory(g.cat!.id, n));
@@ -56,7 +56,7 @@ export function MenuManager({ categories, items, isOwner }: { categories: Cat[];
                   Đổi tên
                 </button>
                 <button
-                  className="text-red-700"
+                  className="text-red-400"
                   onClick={() => confirm(`Xóa nhóm “${g.cat!.name}”? Các món trong nhóm vẫn giữ lại.`) && run(() => deleteCategory(g.cat!.id))}
                 >
                   Xóa
@@ -65,18 +65,18 @@ export function MenuManager({ categories, items, isOwner }: { categories: Cat[];
             )}
           </div>
           {g.items.length === 0 ? (
-            <p className="text-sm text-stone-400">Chưa có món</p>
+            <p className="text-sm text-mute">Chưa có món</p>
           ) : (
-            <ul className="card divide-y divide-stone-100">
+            <ul className="card divide-y divide-line">
               {g.items.map((it) => (
                 <li key={it.id} className="flex items-center gap-2 p-3">
                   <button className="min-w-0 flex-1 text-left" disabled={!isOwner} onClick={() => setEditing(it)}>
-                    <p className={`font-medium ${!it.available ? "text-stone-400 line-through" : ""}`}>{it.name}</p>
-                    <p className="text-sm text-stone-500">{fmt(it.price)}</p>
+                    <p className={`font-medium ${!it.available ? "text-mute line-through" : ""}`}>{it.name}</p>
+                    <p className="text-sm text-mute">{fmt(it.price)}</p>
                   </button>
                   <button
                     onClick={() => run(() => toggleAvailable(it.id))}
-                    className={`rounded-full px-3 py-1 text-sm font-medium ${it.available ? "bg-green-100 text-green-800" : "bg-stone-200 text-stone-600"}`}
+                    className={`rounded-full px-3 py-1 text-sm font-medium ${it.available ? "bg-green/15 text-green" : "bg-panel/10 text-mute"}`}
                   >
                     {it.available ? "Còn" : "Hết"}
                   </button>
@@ -130,9 +130,9 @@ function ItemForm({
   const [price, setPrice] = useState(item?.price ?? 0);
   const [cat, setCat] = useState<number | null>(item?.category_id ?? categories[0]?.id ?? null);
   return (
-    <div className="fixed inset-0 z-40 flex items-end bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex items-end bg-black/70" onClick={onClose}>
       <form
-        className="mx-auto w-full max-w-2xl space-y-3 rounded-t-3xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+        className="mx-auto w-full max-w-2xl space-y-3 rounded-t-3xl bg-panel p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => {
           e.preventDefault();
@@ -141,7 +141,7 @@ function ItemForm({
       >
         <h2 className="text-lg font-bold">{item ? "Sửa món" : "Thêm món"}</h2>
         <input className="field" placeholder="Tên món" value={name} onChange={(e) => setName(e.target.value)} autoFocus required />
-        <label className="block text-sm text-stone-600">
+        <label className="block text-sm text-mute">
           Giá (đ)
           <input
             className="field mt-1"
@@ -152,7 +152,7 @@ function ItemForm({
           />
         </label>
         {categories.length > 0 && (
-          <label className="block text-sm text-stone-600">
+          <label className="block text-sm text-mute">
             Nhóm
             <select className="field mt-1" value={cat ?? ""} onChange={(e) => setCat(e.target.value ? Number(e.target.value) : null)}>
               {categories.map((c) => (

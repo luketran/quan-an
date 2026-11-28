@@ -21,22 +21,22 @@ export default async function History({ searchParams }: PageProps<"/history">) {
 
   return (
     <main className="p-4">
-      <h1 className="mb-3 text-xl font-bold">Lịch sử đơn</h1>
+      <h1 className="display mb-4 text-[34px] font-black uppercase">Lịch sử đơn</h1>
       <DateNav date={date} basePath="/history" />
-      <p className="my-3 text-sm text-stone-600">
+      <p className="my-3 text-sm text-mute">
         {paid.length} đơn đã thanh toán · <b>{fmt(sum)}</b>
       </p>
-      {rows.length === 0 && <p className="py-8 text-center text-stone-500">Không có đơn nào trong ngày này</p>}
+      {rows.length === 0 && <p className="py-8 text-center text-mute">Không có đơn nào trong ngày này</p>}
       <ul className="space-y-2">
         {rows.map((r) => (
           <li key={r.id}>
-            <Link href={`/order/${r.id}`} className={`card flex items-center justify-between p-3 active:bg-stone-50 ${r.status === "cancelled" ? "opacity-60" : ""}`}>
+            <Link href={`/order/${r.id}`} className={`card flex items-center justify-between p-3 active:bg-white/5 ${r.status === "cancelled" ? "opacity-60" : ""}`}>
               <div>
                 <p className="font-semibold">
                   {orderTitle(r)}
                   {r.customer_name && <span className="font-normal"> · {r.customer_name}</span>}
                 </p>
-                <p className="text-sm text-stone-500">
+                <p className="text-sm text-mute">
                   {vnTime(r.paid_at ?? r.created_at)} · {r.n} món · {r.status === "cancelled" ? "Đã hủy" : METHOD_LABEL[r.payment_method ?? ""]}
                 </p>
               </div>

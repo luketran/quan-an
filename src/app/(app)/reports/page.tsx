@@ -57,7 +57,7 @@ export default async function Reports({ searchParams }: PageProps<"/reports">) {
 
   return (
     <main className="space-y-4 p-4">
-      <h1 className="text-xl font-bold">Doanh thu</h1>
+      <h1 className="display text-[34px] font-black uppercase">Doanh thu</h1>
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
         {presets().map((p) => {
@@ -66,7 +66,7 @@ export default async function Reports({ searchParams }: PageProps<"/reports">) {
             <Link
               key={p.label}
               href={`/reports?from=${p.from}&to=${p.to}`}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ${active ? "bg-orange-700 text-white" : "bg-white text-stone-700 border border-stone-200"}`}
+              className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ${active ? "bg-green text-green-ink" : "bg-panel text-ink border border-line"}`}
             >
               {p.label}
             </Link>
@@ -85,10 +85,10 @@ export default async function Reports({ searchParams }: PageProps<"/reports">) {
         <Stat label="TB mỗi đơn" value={fmt(s.n ? s.revenue / s.n : 0)} />
         <Stat label="Đã giảm giá" value={fmt(s.discount)} />
       </section>
-      {s.ship > 0 && <p className="text-sm text-stone-500">Doanh thu đã gồm {fmt(s.ship)} phí ship.</p>}
+      {s.ship > 0 && <p className="text-sm text-mute">Doanh thu đã gồm {fmt(s.ship)} phí ship.</p>}
 
       {s.n === 0 ? (
-        <p className="py-8 text-center text-stone-500">Chưa có đơn thanh toán trong khoảng này</p>
+        <p className="py-8 text-center text-mute">Chưa có đơn thanh toán trong khoảng này</p>
       ) : (
         <>
           <Bars title="Theo loại đơn" rows={byType.map((r) => ({ label: TYPE_LABEL[r.type], value: r.revenue, sub: `${r.n} đơn` }))} />
@@ -96,10 +96,10 @@ export default async function Reports({ searchParams }: PageProps<"/reports">) {
           {byDay.length > 1 && <Bars title="Theo ngày" rows={byDay.map((r) => ({ label: r.d, value: r.revenue, sub: `${r.n} đơn` }))} />}
           <Bars title="Theo giờ" rows={byHour.map((r) => ({ label: `${r.h}h`, value: r.revenue, sub: `${r.n} đơn` }))} />
           <section className="card p-3">
-            <h2 className="mb-2 font-semibold">Món bán chạy</h2>
+            <h2 className="label mb-3 text-mute">Món bán chạy</h2>
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-stone-500">
+                <tr className="text-left text-mute">
                   <th className="py-1 font-normal">Món</th>
                   <th className="py-1 text-right font-normal">SL</th>
                   <th className="py-1 text-right font-normal">Tiền</th>
@@ -107,7 +107,7 @@ export default async function Reports({ searchParams }: PageProps<"/reports">) {
               </thead>
               <tbody>
                 {top.map((t, i) => (
-                  <tr key={t.name} className="border-t border-stone-100">
+                  <tr key={t.name} className="border-t border-line">
                     <td className="py-1.5">{i + 1}. {t.name}</td>
                     <td className="py-1.5 text-right font-semibold">{t.qty}</td>
                     <td className="py-1.5 text-right">{fmt(t.revenue)}</td>
@@ -125,9 +125,9 @@ export default async function Reports({ searchParams }: PageProps<"/reports">) {
 
 function Stat({ label, value, big }: { label: string; value: string; big?: boolean }) {
   return (
-    <div className={`card p-3 ${big ? "col-span-2 bg-orange-700 text-white border-orange-700" : ""}`}>
-      <p className={`text-sm ${big ? "text-orange-100" : "text-stone-500"}`}>{label}</p>
-      <p className={`font-bold ${big ? "text-3xl" : "text-xl"}`}>{value}</p>
+    <div className={`card p-3 ${big ? "col-span-2 border-line-strong bg-gradient-to-br from-green/25 via-violet/15 to-panel p-4" : ""}`}>
+      <p className={big ? "label text-green-soft" : "text-xs text-mute"}>{label}</p>
+      <p className={`display font-black ${big ? "mt-1 text-[52px]" : "mt-0.5 text-[28px]"}`}>{value}</p>
     </div>
   );
 }
@@ -136,16 +136,16 @@ function Bars({ title, rows }: { title: string; rows: { label: string; value: nu
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <section className="card p-3">
-      <h2 className="mb-2 font-semibold">{title}</h2>
+      <h2 className="label mb-3 text-mute">{title}</h2>
       <ul className="space-y-1.5">
         {rows.map((r) => (
           <li key={r.label} className="text-sm">
             <div className="flex justify-between">
-              <span>{r.label} <span className="text-stone-400">· {r.sub}</span></span>
+              <span>{r.label} <span className="text-mute">· {r.sub}</span></span>
               <span className="font-semibold">{fmt(r.value)}</span>
             </div>
-            <div className="mt-0.5 h-2 rounded-full bg-stone-100">
-              <div className="h-2 rounded-full bg-orange-600" style={{ width: `${(r.value / max) * 100}%` }} />
+            <div className="mt-1 h-2 rounded bg-[#1a2226]">
+              <div className="h-2 rounded bg-green" style={{ width: `${(r.value / max) * 100}%` }} />
             </div>
           </li>
         ))}

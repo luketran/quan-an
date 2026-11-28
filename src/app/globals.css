@@ -1,36 +1,77 @@
 @import "tailwindcss";
 
+/* Colours and type from the TBSK site: dark "stage" ground, logo green as the light, violet as the second light. */
 @theme inline {
+  --color-night: #07090b;
+  --color-panel: #0e1316;
+  --color-bar: #0b0f11;
+  --color-line: #1f282c;
+  --color-line-strong: #2a3539;
+  --color-ink: #eef3ef;
+  --color-mute: #8d9a94;
+  --color-green: #25c466;
+  --color-green-soft: #9fe3bb;
+  --color-green-ink: #04130a;
+  --color-violet: #8c6cff;
+  --color-violet-soft: #b9a6ff;
   --font-sans: var(--font-app), system-ui, sans-serif;
+  --font-display: var(--font-display-face), "Arial Narrow", Impact, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, Consolas, monospace;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
 }
 
 html {
   -webkit-tap-highlight-color: transparent;
+  color-scheme: dark;
 }
 
 body {
   font-family: var(--font-sans);
 }
 
-input, select, textarea {
-  font-size: 16px; /* stop iOS zoom on focus */
+@layer base {
+  input, select, textarea {
+    font-size: 16px; /* stop iOS zoom on focus */
+  }
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 72;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
 @utility field {
-  @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-200;
+  @apply w-full rounded-xl border border-line-strong bg-night px-3 py-2.5 text-ink outline-none placeholder:text-mute/70 focus:border-green focus:ring-2 focus:ring-green/25;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1 rounded-xl px-4 py-2.5 font-semibold active:scale-[0.98] disabled:opacity-50 transition;
+  @apply inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-4 py-2.5 font-semibold transition active:scale-[0.98] disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply btn bg-orange-700 text-white active:bg-orange-800;
+  @apply btn bg-green text-green-ink shadow-[0_0_26px_-6px_rgba(37,196,102,0.6)] active:brightness-90;
+}
+@utility btn-violet {
+  @apply btn border border-violet bg-violet/15 text-ink active:bg-violet/25;
 }
 @utility btn-ghost {
-  @apply btn bg-white text-stone-800 border border-stone-300;
+  @apply btn border border-line-strong bg-transparent text-ink active:bg-white/5;
 }
 @utility btn-danger {
-  @apply btn bg-white text-red-700 border border-red-200;
+  @apply btn border border-red-400/40 bg-transparent text-red-400 active:bg-red-500/10;
 }
 @utility card {
-  @apply rounded-2xl bg-white shadow-sm border border-stone-200;
+  @apply rounded-2xl border border-line bg-panel;
 }

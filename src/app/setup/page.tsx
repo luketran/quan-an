@@ -10,8 +10,8 @@ export default async function SetupPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center p-6">
       <img src="/icon.svg" alt="" className="mx-auto mb-4 h-16 w-16" />
-      <h1 className="mb-1 text-center text-2xl font-bold">Thiết lập quán</h1>
-      <p className="mb-6 text-center text-stone-500">Tạo tài khoản chủ quán. Sau đó bạn thêm nhân viên trong mục Quản lý.</p>
+      <h1 className="display mb-2 text-center text-[40px] font-black uppercase">Thiết lập quán</h1>
+      <p className="mb-6 text-center text-mute">Tạo tài khoản chủ quán. Sau đó bạn thêm nhân viên trong mục Quản lý.</p>
       <SetupForm />
     </main>
   );

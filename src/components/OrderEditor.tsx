@@ -72,26 +72,26 @@ export function OrderEditor({ order, items, menu, freeTables, settings, isOwner 
 
   return (
     <main className="pb-28">
-      <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-stone-200 bg-white/95 px-3 py-2 backdrop-blur">
+      <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-bar/95 py-3 pl-1 pr-3 backdrop-blur">
         {editable && optItems.length === 0 ? (
-          <button onClick={() => run(() => cancelOrder(order.id))} className="rounded-lg px-2 py-1 text-2xl leading-none" aria-label="Quay lại">‹</button>
+          <button onClick={() => run(() => cancelOrder(order.id))} className="flex h-11 w-11 items-center justify-center" aria-label="Quay lại"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>
         ) : (
-          <Link href={editable ? "/" : "/history"} className="rounded-lg px-2 py-1 text-2xl leading-none" aria-label="Quay lại">‹</Link>
+          <Link href={editable ? "/" : "/history"} className="flex h-11 w-11 items-center justify-center" aria-label="Quay lại"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></Link>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-bold">{orderTitle(order)}</h1>
-          <p className="text-xs text-stone-500">
+          <h1 className="display truncate text-[30px] font-black uppercase">{orderTitle(order)}</h1>
+          <p className="label mt-1 font-medium tracking-[0.08em] text-mute">
             {TYPE_LABEL[order.type]} · #{order.id} · {vnDateTime(order.created_at)}
             {order.created_by_name && ` · ${order.created_by_name}`}
           </p>
         </div>
         {(editable || (isOwner && order.status === "paid")) && (
-          <button onClick={() => setMoreOpen(true)} className="rounded-lg px-3 py-1 text-xl" aria-label="Thêm">⋯</button>
+          <button onClick={() => setMoreOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-panel" aria-label="Tùy chọn đơn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg></button>
         )}
       </header>
 
       {order.status !== "open" && (
-        <div className={`m-3 rounded-xl p-3 text-sm ${order.status === "paid" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
+        <div className={`m-3 rounded-xl p-3 text-sm ${order.status === "paid" ? "bg-green/10 text-green-soft" : "bg-red-500/10 text-red-300"}`}>
           {order.status === "paid"
             ? `Đã thanh toán ${METHOD_LABEL[order.payment_method ?? ""] ?? ""} lúc ${vnDateTime(order.paid_at!)}${order.paid_by_name ? ` · ${order.paid_by_name}` : ""}`
             : "Đơn đã hủy"}
@@ -100,16 +100,16 @@ export function OrderEditor({ order, items, menu, freeTables, settings, isOwner 
 
       {order.type !== "dine_in" && <CustomerInfo order={order} editable={editable} run={run} />}
 
-      <section className="m-3 card divide-y divide-stone-100">
-        {optItems.length === 0 && <p className="p-4 text-center text-stone-500">Chưa có món nào</p>}
+      <section className="m-3 card divide-y divide-line">
+        {optItems.length === 0 && <p className="p-4 text-center text-mute">Chưa có món nào</p>}
         {optItems.map((it) => (
           <div key={it.id} className="flex items-center gap-2 p-3">
             <div className="min-w-0 flex-1">
               <p className="font-medium">{it.name}</p>
-              <p className="text-sm text-stone-500">{fmt(it.price)}</p>
+              <p className="text-sm text-mute">{fmt(it.price)}</p>
               {editable ? (
                 <button
-                  className={`text-left text-sm ${it.note ? "text-orange-700" : "text-stone-400"}`}
+                  className={`text-left text-sm ${it.note ? "text-green" : "text-mute"}`}
                   onClick={() => {
                     const n = prompt(`Ghi chú cho ${it.name}`, it.note);
                     if (n !== null) run(() => setItemNote(it.id, n));
@@ -118,7 +118,7 @@ export function OrderEditor({ order, items, menu, freeTables, settings, isOwner 
                   {it.note ? `✎ ${it.note}` : "+ ghi chú"}
                 </button>
               ) : (
-                it.note && <p className="text-sm text-orange-700">{it.note}</p>
+                it.note && <p className="text-sm text-green">{it.note}</p>
               )}
             </div>
             {editable ? (
@@ -130,13 +130,13 @@ export function OrderEditor({ order, items, menu, freeTables, settings, isOwner 
                     start(async () => { applyQty({ id: it.id, delta: -1 }); try { await changeQty(it.id, -1); } catch (e) { fail(e); } });
                   }}
                 />
-                <span className="w-7 text-center font-bold">{it.qty}</span>
+                <span className="display w-7 text-center text-[22px] font-extrabold">{it.qty}</span>
                 <QtyButton label="+" onClick={() => start(async () => { applyQty({ id: it.id, delta: 1 }); try { await changeQty(it.id, 1); } catch (e) { fail(e); } })} />
               </div>
             ) : (
               <span className="font-semibold">×{it.qty}</span>
             )}
-            <span className="w-20 text-right font-semibold">{fmt(it.price * it.qty)}</span>
+            <span className="w-20 text-right font-bold">{fmt(it.price * it.qty)}</span>
           </div>
         ))}
       </section>
@@ -144,10 +144,10 @@ export function OrderEditor({ order, items, menu, freeTables, settings, isOwner 
       <Totals order={order} subtotal={subtotal} total={total} editable={editable} run={run} />
 
       {editable && (
-        <div className="fixed inset-x-0 bottom-[calc(57px+env(safe-area-inset-bottom))] z-20 border-t border-stone-200 bg-white p-3">
+        <div className="fixed inset-x-0 bottom-[calc(57px+env(safe-area-inset-bottom))] z-20 border-t border-line bg-bar p-3">
           <div className="mx-auto flex max-w-2xl gap-2">
-            <button className="btn-ghost flex-1" onClick={() => setPicker(true)}>+ Thêm món</button>
-            <button className="btn-primary flex-[1.4]" disabled={count === 0 || pending} onClick={() => setPaying(true)}>
+            <button className="btn-ghost h-13 flex-1 font-bold" onClick={() => setPicker(true)}>+ Thêm món</button>
+            <button className="btn-primary h-13 flex-[1.5] font-bold" disabled={count === 0 || pending} onClick={() => setPaying(true)}>
               Thanh toán {fmt(total)}
             </button>
           </div>
@@ -169,9 +169,9 @@ export function OrderEditor({ order, items, menu, freeTables, settings, isOwner 
         <Sheet onClose={() => setMoreOpen(false)} title="Tùy chọn">
           {editable && order.type === "dine_in" && (
             <div className="mb-4">
-              <p className="mb-2 text-sm font-semibold text-stone-600">Chuyển sang bàn</p>
+              <p className="mb-2 text-sm font-semibold text-mute">Chuyển sang bàn</p>
               {freeTables.length === 0 ? (
-                <p className="text-sm text-stone-500">Không còn bàn trống</p>
+                <p className="text-sm text-mute">Không còn bàn trống</p>
               ) : (
                 <div className="grid grid-cols-4 gap-2">
                   {freeTables.map((t) => (
@@ -207,7 +207,7 @@ export function OrderEditor({ order, items, menu, freeTables, settings, isOwner 
 
 function QtyButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="h-9 w-9 rounded-full border border-stone-300 text-lg font-bold active:bg-stone-100">
+    <button onClick={onClick} className="h-10 w-10 rounded-xl border border-line-strong text-lg font-bold active:bg-white/5">
       {label}
     </button>
   );
@@ -237,7 +237,7 @@ function CustomerInfo({ order, editable, run }: { order: OrderData; editable: bo
     return (
       <section className="m-3 card p-3 text-sm">
         <p className="font-semibold">{order.customer_name || "Khách"} {order.customer_phone && `· ${order.customer_phone}`}</p>
-        {order.address && <p className="text-stone-600">{order.address}</p>}
+        {order.address && <p className="text-mute">{order.address}</p>}
       </section>
     );
   }
@@ -262,30 +262,30 @@ function Totals({ order, subtotal, total, editable, run }: { order: OrderData; s
       <Row label="Tạm tính" value={fmt(subtotal)} />
       {(order.type === "delivery" || order.ship_fee > 0) && <Row label="Phí ship" value={fmt(order.ship_fee)} />}
       {order.discount > 0 && <Row label="Giảm giá" value={`−${fmt(order.discount)}`} />}
-      {order.note && <p className="mt-1 text-stone-600">Ghi chú: {order.note}</p>}
-      <div className="mt-2 flex justify-between border-t border-stone-100 pt-2 text-lg font-bold">
-        <span>Tổng</span>
-        <span>{fmt(total)}</span>
+      {order.note && <p className="mt-1 text-mute">Ghi chú: {order.note}</p>}
+      <div className="mt-2 flex items-baseline justify-between border-t border-line pt-3">
+        <span className="label text-xs">Tổng</span>
+        <span className="display text-[34px] font-black uppercase">{fmt(total)}</span>
       </div>
       {editable && !edit && (
-        <button className="mt-2 text-orange-700" onClick={() => { setV(infoOf(order)); setEdit(true); }}>
+        <button className="mt-2 text-green" onClick={() => { setV(infoOf(order)); setEdit(true); }}>
           Sửa giảm giá / {order.type === "delivery" ? "phí ship / " : ""}ghi chú đơn
         </button>
       )}
       {edit && (
         <div className="mt-3 space-y-2">
           <label className="block">
-            <span className="text-stone-600">Giảm giá (đ)</span>
+            <span className="text-mute">Giảm giá (đ)</span>
             <input className="field" inputMode="numeric" value={v.discount || ""} onChange={(e) => setV({ ...v, discount: Number(e.target.value.replace(/\D/g, "")) })} />
           </label>
           {order.type === "delivery" && (
             <label className="block">
-              <span className="text-stone-600">Phí ship (đ)</span>
+              <span className="text-mute">Phí ship (đ)</span>
               <input className="field" inputMode="numeric" value={v.ship_fee || ""} onChange={(e) => setV({ ...v, ship_fee: Number(e.target.value.replace(/\D/g, "")) })} />
             </label>
           )}
           <label className="block">
-            <span className="text-stone-600">Ghi chú đơn</span>
+            <span className="text-mute">Ghi chú đơn</span>
             <input className="field" value={v.note} onChange={(e) => setV({ ...v, note: e.target.value })} />
           </label>
           <div className="flex gap-2">
@@ -309,22 +309,27 @@ function Totals({ order, subtotal, total, editable, run }: { order: OrderData; s
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between py-0.5">
-      <span className="text-stone-600">{label}</span>
+      <span className="text-mute">{label}</span>
       <span>{value}</span>
     </div>
   );
 }
 
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+function Sheet({ title, kicker, onClose, children }: { title: string; kicker?: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-40 flex items-end bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex items-end bg-black/70" onClick={onClose}>
       <div
-        className="mx-auto max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+        className="mx-auto max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-t-[14px] border-t border-green bg-panel p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[0_-20px_60px_-20px_rgba(37,196,102,0.35)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold">{title}</h2>
-          <button onClick={onClose} className="px-2 text-2xl leading-none text-stone-500" aria-label="Đóng">×</button>
+        <div className="mb-4 flex items-start justify-between gap-2">
+          <h2 className="flex flex-col gap-1">
+            {kicker && <span className="label text-green">{kicker}</span>}
+            <span className={kicker ? "display text-[52px] font-black" : "display text-3xl font-black"}>{title}</span>
+          </h2>
+          <button onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center text-mute" aria-label="Đóng">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
         </div>
         {children}
       </div>
@@ -349,8 +354,8 @@ function MenuPicker({ menu, onClose, onAdd }: { menu: MenuData; onClose: () => v
   const sum = lines.reduce((s, [id, q]) => s + (menu.items.find((m) => m.id === Number(id))?.price ?? 0) * q, 0);
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-stone-100">
-      <div className="border-b border-stone-200 bg-white p-3">
+    <div className="fixed inset-0 z-40 flex flex-col bg-night">
+      <div className="border-b border-line bg-panel p-3">
         <div className="mb-2 flex items-center gap-2">
           <button onClick={onClose} className="px-2 text-2xl leading-none" aria-label="Đóng">×</button>
           <input className="field" placeholder="Tìm món (gõ không dấu cũng được)" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -361,7 +366,7 @@ function MenuPicker({ menu, onClose, onAdd }: { menu: MenuData; onClose: () => v
               <button
                 key={c.id}
                 onClick={() => setCat(c.id)}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ${cat === c.id ? "bg-orange-700 text-white" : "bg-stone-100 text-stone-700"}`}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ${cat === c.id ? "bg-green text-green-ink" : "bg-white/5 text-ink"}`}
               >
                 {c.name}
               </button>
@@ -371,8 +376,8 @@ function MenuPicker({ menu, onClose, onAdd }: { menu: MenuData; onClose: () => v
       </div>
       <div className="flex-1 overflow-y-auto p-3">
         {menu.items.length === 0 && (
-          <p className="p-6 text-center text-stone-500">
-            Chưa có món. Chủ quán vào <Link className="text-orange-700 underline" href="/manage/menu">Quản lý → Thực đơn</Link> để thêm.
+          <p className="p-6 text-center text-mute">
+            Chưa có món. Chủ quán vào <Link className="text-green underline" href="/manage/menu">Quản lý → Thực đơn</Link> để thêm.
           </p>
         )}
         <ul className="mx-auto max-w-2xl space-y-2">
@@ -382,7 +387,7 @@ function MenuPicker({ menu, onClose, onAdd }: { menu: MenuData; onClose: () => v
               <li key={m.id} className={`card flex items-center gap-2 p-3 ${!m.available ? "opacity-50" : ""}`}>
                 <button className="min-w-0 flex-1 text-left" disabled={!m.available} onClick={() => add(m.id, 1)}>
                   <p className="font-medium">{m.name}</p>
-                  <p className="text-sm text-stone-500">{m.available ? fmt(m.price) : "Hết món"}</p>
+                  <p className="text-sm text-mute">{m.available ? fmt(m.price) : "Hết món"}</p>
                 </button>
                 {qn > 0 && (
                   <>
@@ -396,7 +401,7 @@ function MenuPicker({ menu, onClose, onAdd }: { menu: MenuData; onClose: () => v
           })}
         </ul>
       </div>
-      <div className="border-t border-stone-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div className="border-t border-line bg-panel p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <button
           className="btn-primary mx-auto flex w-full max-w-2xl"
           disabled={n === 0}
@@ -419,10 +424,10 @@ function PaySheet({ order, total, settings, onClose }: { order: OrderData; total
   const change = given - total;
 
   return (
-    <Sheet title={`Thanh toán ${fmt(total)}`} onClose={onClose}>
-      <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-stone-100 p-1">
+    <Sheet kicker={`Thanh toán · ${orderTitle(order)}`} title={fmt(total)} onClose={onClose}>
+      <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-line bg-night p-1">
         {(["cash", "transfer"] as const).map((m) => (
-          <button key={m} onClick={() => setMethod(m)} className={`rounded-lg py-2 font-semibold ${method === m ? "bg-white shadow" : "text-stone-500"}`}>
+          <button key={m} onClick={() => setMethod(m)} className={`h-11 rounded font-bold ${method === m ? "bg-green text-green-ink" : "text-mute"}`}>
             {METHOD_LABEL[m]}
           </button>
         ))}
@@ -430,9 +435,9 @@ function PaySheet({ order, total, settings, onClose }: { order: OrderData; total
 
       {method === "cash" ? (
         <div className="mb-4 space-y-2">
-          <label className="block text-sm text-stone-600">
-            Khách đưa
-            <input className="field mt-1 text-lg" inputMode="numeric" placeholder="0" value={given ? new Intl.NumberFormat("vi-VN").format(given) : ""} onChange={(e) => setGiven(Number(e.target.value.replace(/\D/g, "")))} />
+          <label className="block">
+            <span className="label text-mute">Khách đưa</span>
+            <input className="field display mt-1.5 h-14 text-[28px] font-extrabold normal-case" inputMode="numeric" placeholder="0" value={given ? new Intl.NumberFormat("vi-VN").format(given) : ""} onChange={(e) => setGiven(Number(e.target.value.replace(/\D/g, "")))} />
           </label>
           <div className="flex flex-wrap gap-2">
             <button className="btn-ghost px-3 py-1.5 text-sm" onClick={() => setGiven(total)}>Vừa đủ</button>
@@ -441,8 +446,9 @@ function PaySheet({ order, total, settings, onClose }: { order: OrderData; total
             ))}
           </div>
           {given > 0 && (
-            <p className={`text-lg font-bold ${change < 0 ? "text-red-700" : "text-green-700"}`}>
-              {change < 0 ? `Còn thiếu ${fmt(-change)}` : `Tiền thối: ${fmt(change)}`}
+            <p className={`flex items-baseline justify-between rounded-xl border border-dashed p-3.5 ${change < 0 ? "border-red-400/50 bg-red-500/10" : "border-green/50 bg-green/10"}`}>
+              <span className={`text-sm ${change < 0 ? "text-red-300" : "text-green-soft"}`}>{change < 0 ? "Còn thiếu" : "Tiền thối cho khách"}</span>
+              <span className={`display text-[32px] font-black ${change < 0 ? "text-red-400" : "text-green"}`}>{fmt(Math.abs(change))}</span>
             </p>
           )}
         </div>
@@ -452,10 +458,10 @@ function PaySheet({ order, total, settings, onClose }: { order: OrderData; total
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={qr} alt="Mã QR chuyển khoản" className="mx-auto w-full max-w-xs rounded-xl border" />
-              <p className="mt-2 text-sm text-stone-600">Cho khách quét mã. Kiểm tra tiền đã vào tài khoản rồi mới bấm xác nhận.</p>
+              <p className="mt-2 text-sm text-mute">Cho khách quét mã. Kiểm tra tiền đã vào tài khoản rồi mới bấm xác nhận.</p>
             </>
           ) : (
-            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+            <p className="rounded-xl bg-amber-400/10 p-3 text-sm text-amber-200">
               Chưa cài tài khoản ngân hàng. Chủ quán vào Quản lý → Thông tin quán để thêm, khi đó app sẽ tạo mã QR có sẵn số tiền.
             </p>
           )}
@@ -463,7 +469,7 @@ function PaySheet({ order, total, settings, onClose }: { order: OrderData; total
       )}
 
       <button
-        className="btn-primary w-full py-3 text-lg"
+        className="btn-primary h-14 w-full text-[17px] font-bold"
         disabled={pending || (method === "cash" && given > 0 && change < 0)}
         onClick={() => start(async () => { try { await payOrder(order.id, method); } catch (e) { fail(e); } })}
       >

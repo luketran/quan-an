@@ -30,42 +30,55 @@ export default async function Home() {
   return (
     <main className="p-4">
       <AutoRefresh />
-      <header className="mb-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold">{s.shop_name || "Quán"}</h1>
-          <p className="text-sm text-stone-500">
-            Xin chào {user.name} · {busy}/{tables.length} bàn có khách
+      <header className="-mx-4 -mt-4 mb-4 flex items-start justify-between border-b border-line px-4 pb-4 pt-5">
+        <div className="flex flex-col gap-1">
+          <span className="label text-green">Xin chào {user.name}</span>
+          <h1 className="display text-[34px] font-black uppercase">{s.shop_name || "Quán"}</h1>
+          <p className="text-sm text-mute">
+            <b className="font-semibold text-ink">
+              {busy}/{tables.length}
+            </b>{" "}
+            bàn có khách
           </p>
         </div>
         <form action={logout}>
-          <button className="text-sm text-stone-500 underline">Đăng xuất</button>
+          <button aria-label="Đăng xuất" className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-panel text-mute">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+          </button>
         </form>
       </header>
 
       <section className="mb-6">
-        <div className="mb-2 grid grid-cols-2 gap-2">
+        <div className="mb-4 grid grid-cols-2 gap-2.5">
           <form action={newOrder.bind(null, "takeaway")}>
-            <button className="btn-primary w-full">+ Mang về</button>
+            <button className="btn-primary h-13 w-full font-bold">+ Mang về</button>
           </form>
           <form action={newOrder.bind(null, "delivery")}>
-            <button className="btn-primary w-full bg-sky-700 active:bg-sky-800">+ Giao hàng</button>
+            <button className="btn-violet h-13 w-full font-bold">+ Giao hàng</button>
           </form>
         </div>
         {others.length > 0 && (
           <ul className="space-y-2">
+            <li className="label text-mute">Đang chờ · {others.length} đơn</li>
             {others.map((o) => (
               <li key={o.id}>
-                <Link href={`/order/${o.id}`} className="card flex items-center justify-between p-3 active:bg-stone-50">
-                  <div className="min-w-0">
+                <Link href={`/order/${o.id}`} className="card flex items-center gap-3 px-3.5 py-3 active:bg-white/5">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 shrink-0 rounded-full ${o.type === "delivery" ? "bg-violet shadow-[0_0_10px_#8c6cff]" : "bg-green shadow-[0_0_10px_#25c466]"}`}
+                  />
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold">
-                      <span className={o.type === "delivery" ? "text-sky-700" : "text-orange-700"}>{TYPE_LABEL[o.type]}</span> #{o.id}
+                      <span className={o.type === "delivery" ? "text-violet-soft" : "text-green"}>{TYPE_LABEL[o.type]}</span> #{o.id}
                       {o.customer_name && <span className="font-normal"> · {o.customer_name}</span>}
                     </p>
-                    <p className="truncate text-sm text-stone-500">
+                    <p className="truncate text-sm text-mute">
                       {o.n} món · {minutesSince(o.created_at)} phút{o.address && ` · ${o.address}`}
                     </p>
                   </div>
-                  <span className="shrink-0 font-bold">{fmt(o.total)}</span>
+                  <span className="display shrink-0 text-[22px] font-extrabold">{fmt(o.total)}</span>
                 </Link>
               </li>
             ))}
@@ -74,26 +87,34 @@ export default async function Home() {
       </section>
 
       <section>
-        <h2 className="mb-2 font-semibold text-stone-600">Bàn</h2>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <div className="mb-2 flex items-baseline justify-between">
+          <h2 className="label text-mute">Sơ đồ bàn</h2>
+          <span className="flex gap-3 text-xs text-mute">
+            <span className="text-green">● Có khách</span>
+            <span>○ Trống</span>
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
           {tables.map((t) =>
             t.order_id ? (
               <Link
                 key={t.id}
                 href={`/order/${t.order_id}`}
-                className="flex aspect-square flex-col items-center justify-center rounded-2xl bg-orange-600 p-1 text-center text-white shadow active:bg-orange-700"
+                className="flex h-[100px] flex-col justify-between rounded-xl border border-green bg-gradient-to-b from-green/20 to-green/5 p-2.5 shadow-[0_0_22px_-6px_rgba(37,196,102,0.6)] active:brightness-110"
               >
-                <span className="font-bold">{t.name}</span>
-                <span className="text-sm font-semibold">{fmt(t.total)}</span>
-                <span className="text-xs opacity-90">
-                  {t.n} món · {minutesSince(t.created_at!)}′
+                <span className="display text-2xl font-black uppercase">{t.name}</span>
+                <span className="flex flex-col">
+                  <b className="text-[15px]">{fmt(t.total)}</b>
+                  <span className="font-mono text-[11px] uppercase text-green-soft">
+                    {t.n} món · {minutesSince(t.created_at!)}′
+                  </span>
                 </span>
               </Link>
             ) : (
               <form key={t.id} action={openTable.bind(null, t.id)}>
-                <button className="flex aspect-square w-full flex-col items-center justify-center rounded-2xl border border-stone-200 bg-white p-1 text-center shadow-sm active:bg-stone-50">
-                  <span className="font-bold">{t.name}</span>
-                  <span className="text-xs text-stone-400">Trống</span>
+                <button className="flex h-[100px] w-full flex-col items-start justify-between rounded-xl border border-line bg-panel p-2.5 text-left active:bg-white/5">
+                  <span className="display text-2xl font-black uppercase">{t.name}</span>
+                  <span className="label font-medium text-mute">Trống</span>
                 </button>
               </form>
             ),

@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Quán",
     start_url: "/",
     display: "standalone",
-    background_color: "#f5f5f4",
-    theme_color: "#c2410c",
+    background_color: "#07090b",
+    theme_color: "#07090b",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

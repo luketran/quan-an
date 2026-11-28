@@ -17,21 +17,21 @@ export default async function Manage() {
   ];
   return (
     <main className="p-4">
-      <h1 className="mb-3 text-xl font-bold">Quản lý</h1>
+      <h1 className="display mb-4 text-[34px] font-black uppercase">Quản lý</h1>
       <ul className="space-y-2">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="card flex items-center justify-between p-4 active:bg-stone-50">
+            <Link href={l.href} className="card flex items-center justify-between p-4 active:bg-white/5">
               <div>
                 <p className="font-semibold">{l.title}</p>
-                <p className="text-sm text-stone-500">{l.desc}</p>
+                <p className="text-sm text-mute">{l.desc}</p>
               </div>
-              <span className="text-2xl text-stone-400">›</span>
+              <span className="text-2xl text-mute">›</span>
             </Link>
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-center text-sm text-stone-500">
+      <p className="mt-6 text-center text-sm text-mute">
         Đang đăng nhập: {user.name} ({owner ? "chủ quán" : "nhân viên"})
       </p>
       <form action={logout} className="mt-2 text-center">

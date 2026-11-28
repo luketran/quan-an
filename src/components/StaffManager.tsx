@@ -25,19 +25,19 @@ export function StaffManager({ staff, meId }: { staff: S[]; meId: number }) {
 
   return (
     <div className={pending ? "opacity-70" : ""}>
-      <ul className="card mb-4 divide-y divide-stone-100">
+      <ul className="card mb-4 divide-y divide-line">
         {staff.map((s) => (
           <li key={s.id} className={`p-3 ${!s.active ? "opacity-50" : ""}`}>
             <p className="font-medium">
-              {s.name} {s.id === meId && <span className="text-sm text-stone-400">(bạn)</span>}
+              {s.name} {s.id === meId && <span className="text-sm text-mute">(bạn)</span>}
             </p>
-            <p className="text-sm text-stone-500">
+            <p className="text-sm text-mute">
               {s.username} · {s.role === "owner" ? "Chủ quán" : "Nhân viên"}
               {!s.active && " · đã khóa"}
             </p>
             <div className="mt-2 flex gap-4 text-sm">
               <button
-                className="text-orange-700"
+                className="text-green"
                 onClick={() => {
                   const p = prompt(`Mật khẩu mới cho ${s.name} (tối thiểu 6 ký tự)`);
                   if (p) run(() => resetPassword(s.id, p), "Đã đổi mật khẩu");
@@ -46,7 +46,7 @@ export function StaffManager({ staff, meId }: { staff: S[]; meId: number }) {
                 Đổi mật khẩu
               </button>
               {s.id !== meId && (
-                <button className={s.active ? "text-red-700" : "text-green-700"} onClick={() => run(() => setStaffActive(s.id, !s.active))}>
+                <button className={s.active ? "text-red-400" : "text-green"} onClick={() => run(() => setStaffActive(s.id, !s.active))}>
                   {s.active ? "Khóa tài khoản" : "Mở khóa"}
                 </button>
               )}
@@ -64,8 +64,8 @@ export function StaffManager({ staff, meId }: { staff: S[]; meId: number }) {
           <option value="staff">Nhân viên (gọi món, thanh toán)</option>
           <option value="owner">Chủ quán (xem doanh thu, sửa thực đơn)</option>
         </select>
-        {state?.error && <p className="text-sm text-red-700">{state.error}</p>}
-        {state?.ok && <p className="text-sm text-green-700">{state.ok}</p>}
+        {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
+        {state?.ok && <p className="text-sm text-green">{state.ok}</p>}
         <button className="btn-primary w-full" disabled={adding}>
           {adding ? "Đang thêm..." : "Thêm"}
         </button>

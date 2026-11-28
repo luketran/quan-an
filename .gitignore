@@ -41,6 +41,9 @@ yarn-error.log*
 next-env.d.ts
 
 # local db
-.pglite
+.pglite*
 .claude/dev-test-login.txt
 .claude/
+
+.vercel
+.env*
