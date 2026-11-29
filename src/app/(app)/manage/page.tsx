@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { authDisabled, requireUser } from "@/lib/auth";
 import { logout } from "@/app/actions";
 
 export default async function Manage() {
@@ -32,11 +32,15 @@ export default async function Manage() {
         ))}
       </ul>
       <p className="mt-6 text-center text-sm text-mute">
-        Đang đăng nhập: {user.name} ({owner ? "chủ quán" : "nhân viên"})
+        {authDisabled()
+          ? "Đăng nhập đang tắt tạm thời: ai mở app cũng dùng quyền chủ quán."
+          : `Đang đăng nhập: ${user.name} (${owner ? "chủ quán" : "nhân viên"})`}
       </p>
+      {!authDisabled() && (
       <form action={logout} className="mt-2 text-center">
         <button className="btn-ghost">Đăng xuất</button>
       </form>
+      )}
     </main>
   );
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getUser } from "@/lib/auth";
+import { authDisabled, getUser } from "@/lib/auth";
 import { getSettings, q } from "@/lib/db";
 import { fmt, minutesSince, TYPE_LABEL, type OrderType } from "@/lib/format";
 import { logout, newOrder, openTable } from "@/app/actions";
@@ -41,6 +41,7 @@ export default async function Home() {
             bàn có khách
           </p>
         </div>
+        {!authDisabled() && (
         <form action={logout}>
           <button aria-label="Đăng xuất" className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-panel text-mute">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -48,6 +49,7 @@ export default async function Home() {
             </svg>
           </button>
         </form>
+        )}
       </header>
 
       <section className="mb-6">

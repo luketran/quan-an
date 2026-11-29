@@ -37,7 +37,15 @@ export async function destroySession() {
   (await cookies()).delete(COOKIE);
 }
 
-export async function getUser(): Promise<User | null> {
+/**
+ * Temporary switch: with AUTH_DISABLED=1 nobody has to log in, and anyone who opens
+ * the app acts as the shop owner. Turn it off by removing the env var.
+ */
+export function authDisabled() {
+  return process.env.AUTH_DISABLED === "1";
+}
+
+async function sessionUser(): Promise<User | null> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   try {
@@ -50,6 +58,15 @@ export async function getUser(): Promise<User | null> {
   } catch {
     return null;
   }
+}
+
+export async function getUser(): Promise<User | null> {
+  const user = await sessionUser();
+  if (user || !authDisabled()) return user;
+  const owner = await q1<User>(
+    `SELECT id, username, name, role FROM staff WHERE role = 'owner' AND active ORDER BY id LIMIT 1`,
+  );
+  return owner ?? null;
 }
 
 export async function requireUser(): Promise<User> {

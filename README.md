@@ -40,6 +40,8 @@ in `.pglite/`. Open http://localhost:3000/setup to create the owner account.
 
 Production needs `DATABASE_URL` (or `POSTGRES_URL`) and `AUTH_SECRET`.
 
+`AUTH_DISABLED=1` turns login off for now: anyone who opens the app acts as the shop owner. Remove the variable (and redeploy) to require login again.
+
 ## Tests
 
 ```bash

@@ -55,6 +55,25 @@ describe("setup and auth", () => {
     usePhone(new Map());
     expect(await redirectOf(newOrder("takeaway"))).toBe("/login");
   });
+
+  describe("with AUTH_DISABLED=1", () => {
+    beforeEach(() => {
+      process.env.AUTH_DISABLED = "1";
+      return () => void delete process.env.AUTH_DISABLED;
+    });
+
+    it("a phone with no session acts as the owner", async () => {
+      usePhone(new Map());
+      expect((await getUser())?.role).toBe("owner");
+      const id = orderIdFrom(await redirectOf(newOrder("takeaway")));
+      expect((await order(id))!.status).toBe("open");
+    });
+
+    it("a staff member who did log in keeps their own account", async () => {
+      usePhone(await asStaff());
+      expect((await getUser())?.username).toBe("staff1");
+    });
+  });
 });
 
 describe("tables", () => {
