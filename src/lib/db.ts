@@ -85,7 +85,7 @@ async function createRunner(): Promise<Runner> {
   }
   // Local dev without a DB server: embedded Postgres stored in .pglite/
   const { PGlite } = await import("@electric-sql/pglite");
-  const db = new PGlite("./.pglite");
+  const db = new PGlite(process.env.PGLITE_DIR || "./.pglite");
   await db.exec(SCHEMA);
   return async (text, params = []) =>
     (await db.query(text, params)).rows as never;

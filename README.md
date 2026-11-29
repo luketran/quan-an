@@ -2,6 +2,8 @@
 
 Order and payment app for a small Vietnamese restaurant, built for staff phones.
 
+[![CI](https://github.com/luketran/quan-an/actions/workflows/ci.yml/badge.svg)](https://github.com/luketran/quan-an/actions/workflows/ci.yml)
+
 **Live:** https://quan-an-mauve.vercel.app · **Design doc:** [docs/design.md](docs/design.md)
 
 ## What it does
@@ -37,3 +39,12 @@ No database setup needed: without `DATABASE_URL`, the app uses an embedded Postg
 in `.pglite/`. Open http://localhost:3000/setup to create the owner account.
 
 Production needs `DATABASE_URL` (or `POSTGRES_URL`) and `AUTH_SECRET`.
+
+## Tests
+
+```bash
+npm test
+```
+
+18 integration tests run every server action against an in-memory Postgres
+(PGlite). CI runs typecheck, lint and tests on every push. Details in the design doc.

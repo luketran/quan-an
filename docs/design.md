@@ -128,17 +128,35 @@ time to first byte 0.27-0.32 s, median about 0.30 s.
 **Code size:** about 2,200 lines of TypeScript, 4 runtime dependencies besides
 Next/React (`pg`, `@electric-sql/pglite`, `bcryptjs`, `jose`).
 
-**Not yet verified** (honest list):
-- Login and limits as the `staff` role on production.
-- Moving an order to another table on production.
-- Cancelling a paid order as owner, and that reports drop it.
-- No automated tests yet (see open points).
+**Automated tests** (`npm test`, 18 integration tests, about 8 s): every server
+action runs against a real in-memory Postgres (PGlite), with only Next's cookies,
+redirect and cache mocked. CI (GitHub Actions) runs typecheck, lint and tests on
+every push. Covered:
+- First visitor becomes owner, nobody else can; wrong password rejected.
+- Disabled staff lose access on their next request; staff are blocked from owner actions.
+- 5 parallel "open table" calls on the same table give one order (D3).
+- Cannot move an order onto a busy table; moving frees the old table.
+- Same dish + note merges, different note stays a separate line.
+- Total = items + ship fee - discount, clamped at 0; negative input clamped.
+- Menu price change leaves existing lines at the old price (D3).
+- Two concurrent edits to different order fields both survive.
+- Empty order cannot be paid; a double tap pays once; a paid order is read-only.
+- Only the owner can cancel a paid order.
+- Reports put 23:30 Vietnam time on the right day (D7).
+
+**Do the tests catch real bugs?** Four bugs were planted one at a time and the suite
+was run each time: removing the "order is open" guard, dropping the one-open-order
+index, removing the zero clamp on totals, removing the owner check on cancel.
+4 of 4 were caught (1 failing test each), and all 18 pass on the real code.
+
+**Not yet verified:**
+- The UI layer (forms, order editor) has no automated tests; checked by hand only.
+- Behaviour on Neon under real network latency with several phones at once.
 
 ## 7. Open points
 
-1. **Automated tests.** Highest priority. Integration tests against PGlite for the
-   actions in D3 (two phones open the same table, double pay, totals after each change),
-   run in CI on every push.
+1. **UI tests.** Server actions are covered; add a few browser tests (Playwright) for
+   the order editor and pay sheet on a phone-sized viewport.
 2. **Audit trail.** Cancelled paid orders keep their row but not who cancelled them or why.
    Add `cancelled_by`, `cancelled_reason` before the owner relies on reports for staff trust.
 3. **Polling cost.** Fine for one shop. If this becomes multi-shop, move to server-sent
