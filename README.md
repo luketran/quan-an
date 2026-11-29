@@ -8,7 +8,9 @@ Order and payment app for a small Vietnamese restaurant, built for staff phones.
 
 ## What it does
 
-- Tables, takeaway and delivery orders, shared live across every staff phone
+- Floor plan of tables plus takeaway orders, shared live across every staff phone. Tap a table to
+  open a drawer with its order: add or remove dishes and take payment there. (Delivery was removed
+  on 2026-11-29; old delivery orders still show in history and reports.)
 - Menu with categories, per-line notes, "sold out" switch
 - Payment by cash (change calculator) or bank transfer (VietQR with exact amount)
 - Order history and daily reports by payment method and top dishes

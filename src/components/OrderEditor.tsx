@@ -48,7 +48,7 @@ type Props = {
   isOwner: boolean;
 };
 
-const fail = (e: unknown) => {
+export const fail = (e: unknown) => {
   // redirect() from a server action is not an error
   if (e && typeof e === "object" && "digest" in e && String((e as { digest: string }).digest).startsWith("NEXT_REDIRECT")) throw e;
   alert(e instanceof Error ? e.message : "Có lỗi, thử lại");
@@ -205,7 +205,7 @@ export function OrderEditor({ order, items, menu, freeTables, settings, isOwner 
   );
 }
 
-function QtyButton({ label, onClick }: { label: string; onClick: () => void }) {
+export function QtyButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button onClick={onClick} className="h-10 w-10 rounded-xl border border-line-strong text-lg font-bold active:bg-white/5">
       {label}
@@ -315,7 +315,7 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Sheet({ title, kicker, onClose, children }: { title: string; kicker?: string; onClose: () => void; children: React.ReactNode }) {
+export function Sheet({ title, kicker, onClose, children }: { title: string; kicker?: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-40 flex items-end bg-black/70" onClick={onClose}>
       <div
@@ -337,7 +337,7 @@ function Sheet({ title, kicker, onClose, children }: { title: string; kicker?: s
   );
 }
 
-function MenuPicker({ menu, onClose, onAdd }: { menu: MenuData; onClose: () => void; onAdd: (cart: { menuItemId: number; qty: number }[]) => void }) {
+export function MenuPicker({ menu, onClose, onAdd }: { menu: MenuData; onClose: () => void; onAdd: (cart: { menuItemId: number; qty: number }[]) => void }) {
   const [cat, setCat] = useState<number | "all">("all");
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<Record<number, number>>({});
@@ -416,7 +416,7 @@ function MenuPicker({ menu, onClose, onAdd }: { menu: MenuData; onClose: () => v
 
 const QUICK_CASH = [50_000, 100_000, 200_000, 500_000];
 
-function PaySheet({ order, total, settings, onClose }: { order: OrderData; total: number; settings: Record<string, string>; onClose: () => void }) {
+export function PaySheet({ order, total, settings, onClose }: { order: Pick<OrderData, "id" | "type" | "table_name">; total: number; settings: Record<string, string>; onClose: () => void }) {
   const [method, setMethod] = useState<"cash" | "transfer">("cash");
   const [given, setGiven] = useState<number>(0);
   const [pending, start] = useTransition();

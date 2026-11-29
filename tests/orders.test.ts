@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { q, q1, vnDate } from "@/lib/db";
 import {
-  addItems, cancelOrder, changeQty, login, moveTable, newOrder, openTable, payOrder,
+  addItems, cancelOrder, changeQty, login, moveTable, newOrder, openTable, orderItems, payOrder,
   saveMenuItem, setStaffActive, setupOwner, updateOrderInfo,
 } from "@/app/actions";
 import { getUser } from "@/lib/auth";
@@ -109,6 +109,52 @@ describe("tables", () => {
   });
 });
 
+describe("floor plan drawer (orderItems)", () => {
+  const openCount = async () => (await q1<{ n: number }>(`SELECT count(*)::int AS n FROM orders WHERE status = 'open'`))!.n;
+
+  it("the first dishes for a table create its order; later ones go to the same order", async () => {
+    usePhone(owner);
+    const com = await dish("Cơm gà", 35000);
+    const tra = await dish("Trà đá", 5000);
+    const id = await orderItems({ tableId: tableA }, [{ menuItemId: com, qty: 2 }]);
+    expect((await order(id))!.table_id).toBe(tableA);
+    // Another phone adds to the same table without knowing the order id.
+    expect(await orderItems({ tableId: tableA }, [{ menuItemId: tra, qty: 1 }])).toBe(id);
+    expect(await orderItems({ orderId: id }, [{ menuItemId: com, qty: 1 }])).toBe(id);
+    expect((await lines(id)).map((l) => [l.name, l.qty])).toEqual([["Cơm gà", 3], ["Trà đá", 1]]);
+    expect((await order(id))!.total).toBe(110000);
+  });
+
+  it("an empty cart creates no order", async () => {
+    usePhone(owner);
+    const com = await dish("Cơm gà", 35000);
+    await expect(orderItems({ tableId: tableA }, [])).rejects.toThrow();
+    await expect(orderItems({ takeaway: true }, [{ menuItemId: com, qty: 0 }])).rejects.toThrow();
+    expect(await openCount()).toBe(0);
+  });
+
+  it("each new takeaway is its own order", async () => {
+    usePhone(owner);
+    const com = await dish("Cơm gà", 35000);
+    const a = await orderItems({ takeaway: true }, [{ menuItemId: com, qty: 1 }]);
+    const b = await orderItems({ takeaway: true }, [{ menuItemId: com, qty: 1 }]);
+    expect(a).not.toBe(b);
+    const o = await q1<{ type: string; table_id: number | null }>(`SELECT type, table_id FROM orders WHERE id = $1`, [a]);
+    expect(o).toEqual({ type: "takeaway", table_id: null });
+  });
+
+  it("delivery orders can no longer be created", async () => {
+    usePhone(owner);
+    await expect(newOrder("delivery" as "takeaway")).rejects.toThrow();
+  });
+
+  it("needs a session like every other action", async () => {
+    usePhone(new Map());
+    const com = await dish("Cơm gà", 35000);
+    expect(await redirectOf(orderItems({ tableId: tableA }, [{ menuItemId: com, qty: 1 }]))).toBe("/login");
+  });
+});
+
 describe("order lines and totals", () => {
   it("merges the same dish and note, keeps different notes apart", async () => {
     usePhone(owner);
@@ -125,7 +171,7 @@ describe("order lines and totals", () => {
   it("total = items + ship fee - discount, never below zero", async () => {
     usePhone(owner);
     const com = await dish("Cơm gà", 35000);
-    const id = orderIdFrom(await redirectOf(newOrder("delivery")));
+    const id = orderIdFrom(await redirectOf(newOrder("takeaway")));
     await addItems(id, [{ menuItemId: com, qty: 2 }]);
     await updateOrderInfo(id, { ship_fee: 15000, discount: 5000 });
     let o = await order(id);
@@ -162,13 +208,13 @@ describe("order lines and totals", () => {
 
   it("two edits to different fields at once both survive", async () => {
     usePhone(owner);
-    const id = orderIdFrom(await redirectOf(newOrder("delivery")));
+    const id = orderIdFrom(await redirectOf(newOrder("takeaway")));
     await Promise.all([
-      updateOrderInfo(id, { address: "12 Lê Lợi" }),
+      updateOrderInfo(id, { customer_name: "Chị Hoa" }),
       updateOrderInfo(id, { ship_fee: 20000 }),
     ]);
     const o = await order(id);
-    expect([o!.address, o!.ship_fee]).toEqual(["12 Lê Lợi", 20000]);
+    expect([o!.customer_name, o!.ship_fee]).toEqual(["Chị Hoa", 20000]);
   });
 });
 

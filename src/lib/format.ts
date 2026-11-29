@@ -78,3 +78,11 @@ export function vietQrUrl(s: Record<string, string>, amount: number, info: strin
   if (s.bank_account_name) p.set("accountName", s.bank_account_name);
   return `https://img.vietqr.io/image/${s.bank_bin}-${encodeURIComponent(s.bank_account)}-compact2.png?${p}`;
 }
+
+/** Time since a timestamp, short: "8′", "1g05", "2 ngày". */
+export function elapsed(ts: string | Date) {
+  const m = minutesSince(ts);
+  if (m < 60) return `${m}′`;
+  if (m < 24 * 60) return `${Math.floor(m / 60)}g${String(m % 60).padStart(2, "0")}`;
+  return `${Math.floor(m / (24 * 60))} ngày`;
+}

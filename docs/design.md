@@ -9,7 +9,8 @@ A small Vietnamese restaurant takes orders on paper and adds up bills by hand.
 Several staff serve at the same time, mostly from their own phones. The owner
 wants three things:
 
-1. Staff can open a table (or a takeaway / delivery order), add dishes, and take payment from a phone.
+1. Staff can open a table (or a takeaway order), add dishes, and take payment from a phone, all from
+   the floor-plan drawer. An order is created only with its first dishes.
 2. Every phone sees the same open orders, so two people do not serve the same table twice.
 3. The owner can see revenue per day and per payment method without counting cash slips.
 
@@ -20,7 +21,7 @@ total in the app matches the cash drawer plus bank transfers.
 
 **In v1**
 
-- Tables the owner can add, rename, archive. Dine-in, takeaway and delivery orders.
+- Tables the owner can add, rename, archive. Dine-in and takeaway orders (delivery removed 2026-11-29).
 - Menu with categories, prices, and a "sold out" switch staff can flip.
 - Order editor: add dishes, quantity, per-line notes ("ít cay"), discount, ship fee.
 - Payment: cash (with change calculator) or bank transfer (VietQR image with the exact amount).

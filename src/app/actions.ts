@@ -87,14 +87,50 @@ export async function openTable(tableId: number) {
   redirect(`/order/${o!.id}`);
 }
 
-export async function newOrder(type: "takeaway" | "delivery") {
+/** New takeaway order. (Delivery was dropped from the app; old delivery orders still display.) */
+export async function newOrder(type: "takeaway" = "takeaway") {
   const user = await requireUser();
+  if (type !== "takeaway") throw new Error("Chỉ còn đơn mang về");
   const o = await q1<{ id: number }>(
-    `INSERT INTO orders (type, created_by) VALUES ($1, $2) RETURNING id`,
-    [type, user.id],
+    `INSERT INTO orders (type, created_by) VALUES ('takeaway', $1) RETURNING id`,
+    [user.id],
   );
   touch();
   redirect(`/order/${o!.id}`);
+}
+
+type CartLine = { menuItemId: number; qty: number; note?: string };
+export type OrderTarget = { tableId: number } | { orderId: number } | { takeaway: true };
+
+/**
+ * Add dishes from the floor-plan drawer. The order is created only now, with its first
+ * dishes, so tapping a table and backing out never leaves an empty order behind.
+ * Returns the order id.
+ */
+export async function orderItems(target: OrderTarget, items: CartLine[]): Promise<number> {
+  const user = await requireUser();
+  if (!items.some((i) => i.qty > 0)) throw new Error("Chưa chọn món");
+  let orderId: number;
+  if ("orderId" in target) {
+    orderId = target.orderId;
+  } else if ("tableId" in target) {
+    const t = await q1(`SELECT id FROM tables WHERE id = $1 AND NOT archived`, [target.tableId]);
+    if (!t) throw new Error("Không tìm thấy bàn");
+    await q(
+      `INSERT INTO orders (type, table_id, created_by) VALUES ('dine_in', $1, $2) ON CONFLICT DO NOTHING`,
+      [target.tableId, user.id],
+    );
+    const o = await q1<{ id: number }>(`SELECT id FROM orders WHERE table_id = $1 AND status = 'open'`, [target.tableId]);
+    orderId = o!.id;
+  } else {
+    const o = await q1<{ id: number }>(
+      `INSERT INTO orders (type, created_by) VALUES ('takeaway', $1) RETURNING id`,
+      [user.id],
+    );
+    orderId = o!.id;
+  }
+  await addItems(orderId, items);
+  return orderId;
 }
 
 export async function addItems(orderId: number, items: { menuItemId: number; qty: number; note?: string }[]) {
